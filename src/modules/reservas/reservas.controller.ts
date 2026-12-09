@@ -1,3 +1,5 @@
+import * as qrRepo from './reservas.repository';
+import { AppError as QrError } from '../../utils/app-error';
 import { Request, Response, NextFunction } from 'express';
 import * as service from './reservas.service';
 import {
@@ -84,3 +86,4 @@ export const cambiarEstado = async (req: Request, res: Response, next: NextFunct
     res.json(await service.cambiarEstado(Number(req.params.id), data));
   } catch (e) { next(e); }
 };
+export const qrReembolso=async(req:Request,res:Response,next:NextFunction)=>{try{if(!req.file)throw new QrError('Selecciona tu QR',400);const r=await qrRepo.guardarQrReembolso(Number(req.params.id),req.user!.id_usuario,'/uploads/paquetes/'+req.file.filename);if(!r)throw new QrError('No se puede actualizar el QR de esta reserva',409);res.json(r);}catch(e){next(e);}};
