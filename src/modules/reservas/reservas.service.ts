@@ -1,3 +1,4 @@
+import * as pagosRepo from '../pagos/pagos.repository';
 import { AppError } from '../../utils/app-error';
 import { env } from '../../config/environment';
 import * as repo from './reservas.repository';
@@ -73,7 +74,9 @@ export const obtener = async (
   if (!esDueño && !esEmpresa && !esSuper) {
     throw new AppError('No autorizado sobre esta reserva', 403);
   }
-  return { ...detalle, monto_anticipo: +(Number(detalle.precio_total) * env.negocio.anticipoPorcentaje).toFixed(2), porcentaje_anticipo: env.negocio.anticipoPorcentaje };
+  const anticipoPagado=await pagosRepo.sumAnticiposVerificados(id);
+  const {qr_reembolso,...datos}=detalle;
+  return { ...datos, qr_reembolso: esDueño||esSuper?qr_reembolso:null, monto_reembolso: detalle.estado==='cancelada'?+(anticipoPagado*(1-env.negocio.penalizacionCancelacion)).toFixed(2):0, monto_anticipo: +(Number(detalle.precio_total) * env.negocio.anticipoPorcentaje).toFixed(2), porcentaje_anticipo: env.negocio.anticipoPorcentaje };
 };
 
 /* ─────────── Actualizar contacto ─────────── */
