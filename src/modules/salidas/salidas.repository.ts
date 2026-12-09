@@ -257,3 +257,13 @@ export const remove = async (id: number): Promise<boolean> => {
   );
   return (rowCount ?? 0) > 0;
 };
+export const findPrivadas = async (idPaquete: number) => {
+ const {rows}=await query(`SELECT s.*, COALESCE((SELECT SUM(r.cantidad_personas) FROM reservas r WHERE r.id_salida=s.id_salida AND r.estado='confirmada'),0)::int AS inscritos_confirmados,
+ COALESCE((SELECT SUM(r.precio_total) FROM reservas r WHERE r.id_salida=s.id_salida AND r.estado='confirmada'),0) AS total_confirmado,
+ COALESCE((SELECT SUM(p.monto) FROM pagos_reserva p JOIN reservas r ON r.id_reserva=p.id_reserva WHERE r.id_salida=s.id_salida AND r.estado='confirmada' AND p.tipo_pago='anticipo' AND p.estado='verificado'),0) AS anticipo_verificado
+ FROM (${BASE_SELECT}) s WHERE s.id_paquete=$1 ORDER BY s.fecha_salida DESC`,[idPaquete]);
+ return rows.map(s=>{const a=Number(s.anticipo_verificado), c=+(a*.10).toFixed(2);return {...mapDisponibilidad(s), inscritos_confirmados:s.inscritos_confirmados,total_confirmado:s.total_confirmado,anticipo_verificado:a,comision:c,neto_anticipo:+(a-c).toFixed(2),saldo_directo:+(Number(s.total_confirmado)-a).toFixed(2)}});
+};
+export const tieneSalidaProgramada = async (id:number) => {
+ const {rows}=await query("SELECT 1 FROM salidas_turisticas WHERE id_paquete=$1 AND estado='programada' AND fecha_salida>=CURRENT_DATE LIMIT 1",[id]);return rows.length>0;
+};
