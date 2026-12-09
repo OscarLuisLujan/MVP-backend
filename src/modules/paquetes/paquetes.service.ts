@@ -1,3 +1,4 @@
+import { tieneSalidaProgramada } from '../salidas/salidas.repository';
 import { AppError } from '../../utils/app-error';
 import { isCheckViolation, isForeignKeyViolation } from '../../utils/db-errors';
 import * as empresasRepo from '../empresas/empresas.repository';
@@ -231,6 +232,7 @@ export const enviarAprobacion = async (
     throw new AppError('El paquete ya está aprobado', 409);
   }
 
+  if (!(await tieneSalidaProgramada(id))) throw new AppError('Registra al menos una salida futura antes de enviar a aprobación',409);
   return repo.enviarAprobacion(id);
 };
 
@@ -252,6 +254,7 @@ export const resolverAprobacion = async (
   if (!data.aprobado && !data.motivo) {
     throw new AppError('Se requiere un motivo cuando se rechaza un paquete', 400);
   }
+  if (data.aprobado && !(await tieneSalidaProgramada(id))) throw new AppError('El paquete necesita al menos una salida futura programada',409);
   return repo.resolverAprobacion(id, data.aprobado, idAdmin);
 };
 
