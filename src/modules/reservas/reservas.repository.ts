@@ -281,6 +281,9 @@ export const crearConCupos = async (
       throw new Error(`La salida está en estado '${salida.estado}' y no admite reservas`);
     }
 
+    const paquete = await client.query("SELECT id_paquete FROM paquetes_turisticos WHERE id_paquete=$1 AND estado='activo' AND estado_aprobacion='aprobado' FOR SHARE", [salida.id_paquete]);
+    if (!paquete.rowCount) throw new Error('El paquete aún no está disponible para reservas');
+
     // 2) Validar fecha futura
     const hoy = new Date();
     hoy.setHours(0, 0, 0, 0);
