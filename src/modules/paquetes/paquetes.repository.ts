@@ -659,10 +659,10 @@ export const resolverAprobacion = async (
      SET estado_aprobacion = $1::varchar,
          fecha_revision = NOW(),
          id_administrador_revisor = $2,
-         fecha_publicacion = CASE WHEN $1::varchar = 'aprobado' THEN NOW() ELSE fecha_publicacion END
+         fecha_publicacion = CASE WHEN $4::boolean THEN NOW() ELSE fecha_publicacion END
      WHERE id_paquete = $3
      RETURNING *`,
-    [estado, idAdmin, id]
+    [estado, idAdmin, id, aprobado]
   );
   return rows[0] || null;
 };
