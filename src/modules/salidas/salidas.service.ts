@@ -229,3 +229,4 @@ export const eliminar = async (
   const ok = await repo.remove(id);
   if (!ok) throw new AppError('Salida no encontrada', 404);
 };
+export const listarPrivadas = async (id:number, actor:{id_empresa:number|null;rol:string}) => {await validarPropiedadPaquete(id,actor);return repo.findPrivadas(id);};
