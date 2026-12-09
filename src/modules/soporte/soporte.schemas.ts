@@ -7,6 +7,8 @@ const tipoField = z.enum([
   'direccion',
   'horario',
   'redes',
+  'qr_pago',
+  'logo_portal',
 ]);
 
 /* ─────────── Crear ─────────── */
