@@ -11,7 +11,7 @@ export const registrarAnticipo = async (req: Request, res: Response, next: NextF
   try {
     if (!req.file) throw new Error('Comprobante requerido');
     const data = registrarAnticipoSchema.parse(req.body);
-    res.status(201).json(await service.registrarAnticipo(data, req.file.path, req.user!));
+    res.status(201).json(await service.registrarAnticipo(data, '/uploads/comprobantes/' + req.file.filename, req.user!));
   } catch (e) { next(e); }
 };
 
@@ -49,7 +49,7 @@ export const verificar = async (req: Request, res: Response, next: NextFunction)
 export const registrarReembolso = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = registrarReembolsoSchema.parse(req.body);
-    const comprobante = req.file ? req.file.path : data.comprobante;
+    const comprobante = req.file ? '/uploads/comprobantes/' + req.file.filename : undefined;
     res.status(201).json(await service.registrarReembolso({ ...data, comprobante }));
   } catch (e) { next(e); }
 };
