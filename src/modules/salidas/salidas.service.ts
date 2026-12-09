@@ -100,8 +100,8 @@ export const crear = async (
 ) => {
   const paquete = await validarPropiedadPaquete(data.id_paquete, actor);
 
-  if (paquete.estado_aprobacion !== 'aprobado' || paquete.estado !== 'activo') {
-    throw new AppError('Solo se pueden programar salidas de paquetes aprobados y activos', 409);
+  if (paquete.estado !== 'activo') {
+    throw new AppError('Solo se pueden programar salidas de paquetes activos', 409);
   }
   if (esFechaPasada(data.fecha_salida)) {
     throw new AppError('No se puede programar una salida en una fecha pasada', 400);
