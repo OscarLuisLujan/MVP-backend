@@ -102,14 +102,6 @@ export const crear = async (
     throw new AppError('El municipio de origen no pertenece al departamento seleccionado', 400);
   }
 
-  if (
-    data.id_municipio_destino &&
-    data.id_municipio_origen &&
-    data.id_municipio_destino === data.id_municipio_origen &&
-    data.id_departamento_destino === data.id_departamento_origen
-  ) {
-    throw new AppError('El origen y el destino no pueden ser idénticos', 400);
-  }
 
   try {
     const creado = await repo.create(data, idEmpresa);
