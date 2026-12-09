@@ -1,3 +1,4 @@
+import { uploadImagen, runMulter } from '../../middlewares/upload.middleware';
 import { Router } from 'express';
 import * as ctrl from './empresas.controller';
 import { authenticate } from '../../middlewares/auth.middleware';
@@ -12,6 +13,7 @@ router.get('/', ctrl.listar);
 router.get('/:id', ctrl.obtener);
 
 /* ─────────── Creación (superadmin) ─────────── */
+router.post('/imagen', authenticate, requireRole('superadmin','empresa'), runMulter(uploadImagen.single('imagen')), (req,res)=>{if(!req.file){res.status(400).json({error:'Selecciona una imagen'});return;}res.status(201).json({valor:'/uploads/paquetes/'+req.file.filename});});
 router.post('/', authenticate, requireRole('superadmin'), ctrl.crear);
 
 /* ─────────── Edición (superadmin o empresa dueña) ─────────── */
