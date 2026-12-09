@@ -392,3 +392,20 @@ export const setEstado = async (
   );
   return rows[0] || null;
 };
+export const restaurar = async (id:number) => withTransaction(async client=>{
+ const inicial=await client.query<ReservaRow>('SELECT * FROM reservas WHERE id_reserva=$1',[id]);
+ if(!inicial.rows[0]) throw new Error('Reserva no encontrada');
+ const salida=await client.query("SELECT *, fecha_salida>=CURRENT_DATE AS vigente FROM salidas_turisticas WHERE id_salida=$1 FOR UPDATE",[inicial.rows[0].id_salida]);
+ const r=(await client.query<ReservaRow>('SELECT * FROM reservas WHERE id_reserva=$1 FOR UPDATE',[id])).rows[0];
+ if(!r || r.estado!=='anulada') throw new Error('Solo se pueden restaurar reservas anuladas');
+ const st=salida.rows[0]; if(!st || !st.vigente || st.estado!=='programada') throw new Error('La salida no está disponible');
+ const pagos=(await client.query("SELECT tipo_pago,estado FROM pagos_reserva WHERE id_reserva=$1 FOR UPDATE",[id])).rows;
+ if(pagos.some(p=>p.tipo_pago==='reembolso'||p.estado==='reembolsado')) throw new Error('Existe un reembolso asociado');
+ const liq=await client.query("SELECT 1 FROM liquidaciones_empresas WHERE id_salida=$1 AND estado<>'cancelada'",[r.id_salida]);
+ if(liq.rows.length) throw new Error('La salida ya tiene una liquidación');
+ const ocupados=await client.query("SELECT COALESCE(SUM(cantidad_personas),0)::int AS total FROM reservas WHERE id_salida=$1 AND estado NOT IN ('cancelada','anulada','rechazada')",[r.id_salida]);
+ if(Number(ocupados.rows[0].total)+r.cantidad_personas>st.capacidad_maxima) throw new Error('No hay cupos suficientes para restaurar');
+ const anticipos=pagos.filter(p=>p.tipo_pago==='anticipo');
+ const estado=anticipos.some(p=>p.estado==='verificado')?'confirmada':anticipos.some(p=>p.estado==='pendiente')?'pendiente_revision':anticipos.some(p=>p.estado==='rechazado')?'rechazada':'pendiente_pago';
+ return (await client.query<ReservaRow>('UPDATE reservas SET estado=$1 WHERE id_reserva=$2 RETURNING *',[estado,id])).rows[0];
+});
