@@ -153,6 +153,9 @@ export const cambiarEstado = async (
   const reserva = await repo.findById(id);
   if (!reserva) throw new AppError('Reserva no encontrada', 404);
 
+  if (reserva.estado === 'anulada' && data.estado === 'pendiente_pago') {
+    try { return await repo.restaurar(id); } catch (e:any) { throw new AppError(e.message,409); }
+  }
   if (reserva.estado === data.estado) {
     throw new AppError(`La reserva ya está en estado '${data.estado}'`, 409);
   }
