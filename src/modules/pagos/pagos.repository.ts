@@ -303,6 +303,12 @@ export const registrarReembolso = async (data: {
     const reserva = res.rows[0];
     if (!reserva) throw new Error('Reserva no encontrada');
 
+    if(reserva.estado!=='cancelada') throw new Error('La reserva no está cancelada');
+    const qr=await client.query("SELECT qr_reembolso FROM reservas WHERE id_reserva=$1",[data.id_reserva]);
+    if(!qr.rows[0]?.qr_reembolso) throw new Error('Falta el QR del viajero');
+    if(!data.comprobante) throw new Error('Adjunta el comprobante de devolución');
+    const previo=await client.query("SELECT 1 FROM pagos_reserva WHERE id_reserva=$1 AND tipo_pago='reembolso' AND estado='verificado'",[data.id_reserva]);
+    if(previo.rows.length) throw new Error('La devolución ya fue registrada');
     const ins = await client.query<PagoRow>(
       `INSERT INTO pagos_reserva
         (id_reserva, tipo_pago, monto, comprobante, estado, fecha_revision)
