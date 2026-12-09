@@ -7,6 +7,7 @@ const router = Router();
 
 /* ─────────── Público ─────────── */
 router.get('/paquete/:idPaquete', ctrl.listarPorPaquete);
+router.get('/privadas/paquete/:idPaquete', authenticate, requireRole('empresa','superadmin'), ctrl.listarPrivadas);
 router.get('/:id', ctrl.obtener);
 
 /* ─────────── Empresa / superadmin ─────────── */
