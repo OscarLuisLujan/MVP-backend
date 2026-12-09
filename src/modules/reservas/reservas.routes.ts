@@ -1,3 +1,4 @@
+import { uploadImagen, runMulter } from '../../middlewares/upload.middleware';
 import { Router } from 'express';
 import * as ctrl from './reservas.controller';
 import { authenticate } from '../../middlewares/auth.middleware';
@@ -11,6 +12,7 @@ router.post('/', requireRole('viajero'), ctrl.crear);
 router.get('/mis-reservas', ctrl.misReservas);
 router.patch('/:id/contacto', ctrl.actualizarContacto);
 router.patch('/:id/cancelar', ctrl.cancelar);
+router.patch('/:id/qr-reembolso', requireRole('viajero'), runMulter(uploadImagen.single('imagen')), ctrl.qrReembolso);
 
 /* ─────────── Empresa ─────────── */
 router.get(
