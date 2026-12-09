@@ -31,3 +31,6 @@ WHERE r.nombre = 'superadmin'
   AND NOT EXISTS (
     SELECT 1 FROM usuarios WHERE correo = 'admin@conectacomunidad.bo'
   );
+-- QR real se configura desde administración; nunca sembrar un destino bancario ficticio.
+INSERT INTO contactos_soporte(tipo,valor,descripcion,activo)
+SELECT 'qr_pago','pendiente','Configurar QR bancario oficial',FALSE WHERE NOT EXISTS(SELECT 1 FROM contactos_soporte WHERE tipo='qr_pago');
