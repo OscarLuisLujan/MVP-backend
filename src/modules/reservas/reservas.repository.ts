@@ -19,6 +19,7 @@ export interface ReservaRow {
   estado: string;
   fecha_reserva: Date;
   observaciones: string | null;
+  qr_reembolso: string | null;
 }
 
 export interface ReservaListItem extends ReservaRow {
@@ -409,3 +410,5 @@ export const restaurar = async (id:number) => withTransaction(async client=>{
  const estado=anticipos.some(p=>p.estado==='verificado')?'confirmada':anticipos.some(p=>p.estado==='pendiente')?'pendiente_revision':anticipos.some(p=>p.estado==='rechazado')?'rechazada':'pendiente_pago';
  return (await client.query<ReservaRow>('UPDATE reservas SET estado=$1 WHERE id_reserva=$2 RETURNING *',[estado,id])).rows[0];
 });
+
+export const guardarQrReembolso = async (id:number,usuario:number,qr:string)=>{const {rows}=await query("UPDATE reservas SET qr_reembolso=$3 WHERE id_reserva=$1 AND id_usuario=$2 AND estado='cancelada' AND NOT EXISTS (SELECT 1 FROM pagos_reserva WHERE id_reserva=$1 AND tipo_pago='reembolso' AND estado='verificado') RETURNING id_reserva,qr_reembolso",[id,usuario,qr]);return rows[0];};
