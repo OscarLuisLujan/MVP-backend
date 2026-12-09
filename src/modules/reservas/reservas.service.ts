@@ -73,7 +73,7 @@ export const obtener = async (
   if (!esDueño && !esEmpresa && !esSuper) {
     throw new AppError('No autorizado sobre esta reserva', 403);
   }
-  return detalle;
+  return { ...detalle, monto_anticipo: +(Number(detalle.precio_total) * env.negocio.anticipoPorcentaje).toFixed(2), porcentaje_anticipo: env.negocio.anticipoPorcentaje };
 };
 
 /* ─────────── Actualizar contacto ─────────── */
