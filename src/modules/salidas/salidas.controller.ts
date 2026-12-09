@@ -56,3 +56,4 @@ export const eliminar = async (req: Request, res: Response, next: NextFunction) 
     res.status(204).send();
   } catch (e) { next(e); }
 };
+export const listarPrivadas = async (req:Request,res:Response,next:NextFunction)=>{try{res.json(await service.listarPrivadas(Number(req.params.idPaquete),req.user!));}catch(e){next(e);}};
