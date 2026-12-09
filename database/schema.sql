@@ -207,3 +207,5 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_servicios_nombre_normalizado
 CREATE UNIQUE INDEX IF NOT EXISTS uq_horario_salida_actividad
   ON horarios_actividades (id_salida, id_paquete_actividad);
 ALTER TABLE reservas ADD COLUMN IF NOT EXISTS qr_reembolso VARCHAR(255);
+
+ALTER TABLE salidas_turisticas ADD COLUMN IF NOT EXISTS qr_liquidacion TEXT;
