@@ -32,7 +32,7 @@ export const detalle = async (req: Request, res: Response, next: NextFunction) =
 
 export const transferir = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const comprobante = req.file ? req.file.path : (req.body.comprobante_transferencia ?? null);
+    const comprobante = req.file ? '/uploads/comprobantes/' + req.file.filename : null;
     res.json(await service.transferir(Number(req.params.id), comprobante));
   } catch (e) { next(e); }
 };
