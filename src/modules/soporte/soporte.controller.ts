@@ -1,3 +1,4 @@
+import { AppError } from '../../utils/app-error';
 import { Request, Response, NextFunction } from 'express';
 import * as service from './soporte.service';
 import { createContactoSchema, updateContactoSchema } from './soporte.schemas';
@@ -40,3 +41,4 @@ export const desactivar = async (req: Request, res: Response, next: NextFunction
     res.json(await service.desactivar(Number(req.params.id)));
   } catch (e) { next(e); }
 };
+export const subirImagen = (req:Request,res:Response,next:NextFunction)=>{if(!req.file)return next(new AppError('Selecciona una imagen',400));res.status(201).json({valor:'/uploads/paquetes/'+req.file.filename});};
