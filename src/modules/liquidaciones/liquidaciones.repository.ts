@@ -48,6 +48,7 @@ export const findDetalle = async (id: number): Promise<LiquidacionDetalle | null
   const { rows } = await query<LiquidacionDetalle>(
     `SELECT l.*,
             st.fecha_salida::text AS salida_fecha,
+            st.qr_liquidacion,
             p.nombre             AS paquete_nombre,
             e.id_empresa         AS empresa_id,
             e.nombre_comercial   AS empresa_nombre
@@ -92,6 +93,7 @@ export const findAll = async (
   const { rows } = await query<LiquidacionDetalle>(
     `SELECT l.*,
             st.fecha_salida::text AS salida_fecha,
+            st.qr_liquidacion,
             p.nombre             AS paquete_nombre,
             e.id_empresa         AS empresa_id,
             e.nombre_comercial   AS empresa_nombre
@@ -136,6 +138,8 @@ export const generar = async (
   fechaProgramada: string
 ): Promise<LiquidacionRow> => {
   return withTransaction(async (client) => {
+    const salida = await client.query("SELECT estado,qr_liquidacion FROM salidas_turisticas WHERE id_salida=$1 FOR UPDATE",[data.id_salida]);
+    if(salida.rows[0]?.estado!=='finalizada'||!salida.rows[0]?.qr_liquidacion) throw new Error('La salida debe estar finalizada y tener QR bancario');
     // Evitar duplicado (id_salida no es UNIQUE en la tabla, se controla aquí)
     const existe = await client.query<{ id_liquidacion: number }>(
       `SELECT id_liquidacion FROM liquidaciones_empresas WHERE id_salida = $1`,
@@ -201,6 +205,9 @@ export const registrarTransferencia = async (
       throw new Error(`La liquidación está en estado '${liq.estado}'`);
     }
 
+    if(!comprobante) throw new Error('Adjunta el comprobante de transferencia');
+    const qr=await client.query("SELECT qr_liquidacion FROM salidas_turisticas WHERE id_salida=$1",[liq.id_salida]);
+    if(!qr.rows[0]?.qr_liquidacion) throw new Error('Falta QR bancario de la empresa');
     const upd = await client.query<LiquidacionRow>(
       `UPDATE liquidaciones_empresas
        SET estado = 'transferida',
