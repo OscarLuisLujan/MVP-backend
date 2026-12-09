@@ -1,3 +1,4 @@
+import { query } from '../../config/database';
 import { Router } from 'express';
 import * as ctrl from './ubicaciones.controller';
 import { authenticate } from '../../middlewares/auth.middleware';
@@ -57,4 +58,8 @@ router.delete(
   ctrl.eliminarMunicipio
 );
 
+router.get('/estadisticas',authenticate,requireRole('superadmin'),async (_req,res,next)=>{try{
+const municipios=await query(`SELECT m.id_municipio,m.nombre,d.nombre AS departamento,SUM(r.cantidad_personas)::int AS viajeros,COUNT(DISTINCT s.id_salida)::int AS viajes FROM reservas r JOIN salidas_turisticas s ON s.id_salida=r.id_salida JOIN paquetes_turisticos p ON p.id_paquete=s.id_paquete JOIN municipios m ON m.id_municipio=p.id_municipio_destino JOIN departamentos d ON d.id_departamento=m.id_departamento WHERE r.estado='confirmada' AND s.estado='finalizada' GROUP BY m.id_municipio,m.nombre,d.nombre ORDER BY viajeros DESC`);
+const actividades=await query(`SELECT a.id_actividad,a.nombre,SUM(r.cantidad_personas)::int AS viajeros,COUNT(DISTINCT s.id_salida)::int AS viajes FROM reservas r JOIN salidas_turisticas s ON s.id_salida=r.id_salida JOIN horarios_actividades h ON h.id_salida=s.id_salida JOIN paquete_actividades pa ON pa.id_paquete_actividad=h.id_paquete_actividad JOIN actividades a ON a.id_actividad=pa.id_actividad WHERE r.estado='confirmada' AND s.estado='finalizada' GROUP BY a.id_actividad,a.nombre ORDER BY viajeros DESC`);
+res.json({municipios:municipios.rows,actividades:actividades.rows});}catch(e){next(e);}});
 export default router;
