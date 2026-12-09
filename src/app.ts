@@ -21,6 +21,7 @@ import liquidacionesRoutes  from './modules/liquidaciones/liquidaciones.routes';
 import observacionesRoutes  from './modules/observaciones/observaciones.routes';
 import soporteRoutes        from './modules/soporte/soporte.routes';
 
+import reportesRoutes from './modules/reportes/reportes.routes';
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: '2mb' }));
@@ -44,6 +45,7 @@ app.use(`${API}/liquidaciones`,  liquidacionesRoutes);
 app.use(`${API}/observaciones`,  observacionesRoutes);
 app.use(`${API}/soporte`,        soporteRoutes);
 
+app.use(`${API}/reportes`, reportesRoutes);
 app.get('/health', (_req, res) => res.json({ ok: true, version: '1.0.0' }));
 
 app.use(notFoundHandler);
